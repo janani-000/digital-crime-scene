@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Crime Scene Investigator (DCSI) | Reconstruct the Unseen</title>
+  <meta name="description" content="Forensic incident dashboard for parsing, analyzing, and reconstructing digital timelines from unstructured forensic evidence via multi-agent AI architecture.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Top Application Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <!-- Brand Emblem & Logo -->
+      <a href="#" class="brand-container" id="brand-home-link" title="Digital Crime Scene Investigator">
+        <svg class="brand-emblem-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="20" stroke="#334155" stroke-width="2" stroke-dasharray="3 3"/>
+          <path d="M22 6V12M22 32V38M6 22H12M32 22H38" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="22" cy="22" r="11" stroke="#0EA5E9" stroke-width="2"/>
+          <circle cx="22" cy="22" r="4" fill="#EF4444"/>
+          <path d="M14 14L17 17M27 27L30 30M14 30L17 27M27 17L30 14" stroke="#64748B" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-title">
+            DCSI <span class="brand-tag">v2.4 FORENSIC</span>
+          </div>
+          <div class="brand-tagline">Reconstruct the Unseen.</div>
+        </div>
+      </a>
+
+      <!-- Header Center: Case Selector & Global Search -->
+      <div class="header-center">
+        <!-- Case Selector Dropdown -->
+        <div class="case-selector-box">
+          <button class="case-select-btn" id="case-select-btn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span style="display:flex; align-items:center; gap:0.5rem; overflow:hidden;">
+              <i data-lucide="folder-lock" style="width:16px; height:16px; color:var(--color-cyber-teal); flex-shrink:0;"></i>
+              <span id="header-active-case-id" class="mono" style="font-size:0.8rem; font-weight:700;">DCSI-2026-8941</span>
+            </span>
+            <span class="case-status-badge status-critical" id="header-case-status-badge">CRITICAL</span>
+            <i data-lucide="chevron-down" style="width:14px; height:14px; color:var(--color-muted-gray);"></i>
+          </button>
+          <div class="case-dropdown-menu" id="case-dropdown-menu">
+            <div id="case-options-list">
+              <!-- Dynamically populated cases -->
+            </div>
+            <div class="case-option" id="btn-create-new-case" style="border-top:1px solid var(--color-slate-border); background:rgba(14,165,233,0.05);">
+              <div style="display:flex; align-items:center; gap:0.5rem; color:var(--color-cyber-teal); font-weight:600;">
+                <i data-lucide="plus-circle" style="width:14px; height:14px;"></i>
+                <span>Create New Incident Case...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="search-container">
+          <i data-lucide="search" class="search-icon" style="width:16px; height:16px;"></i>
+          <input type="text" class="global-search-input" id="global-search-input" placeholder="Search IPs, users, file paths, hashes, logs, or events (Ctrl+K)...">
+        </div>
+      </div>
+
+      <!-- Header Right: Action Buttons & Analyst Authentication Profile -->
+      <div class="header-right">
+        <button class="btn-primary-action" id="btn-execute-pipeline" title="Run Evidence, Timeline, Contradiction, and Root-Cause Agents">
+          <i data-lucide="zap" style="width:16px; height:16px;"></i>
+          <span>Execute Agent Pipeline</span>
+        </button>
+
+        <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark High-Contrast Mode">
+          <i data-lucide="sun" id="theme-icon" style="width:17px; height:17px;"></i>
+        </button>
+
+        <!-- Logged-Out Action Group -->
+        <div class="auth-header-logged-out" id="auth-header-logged-out" style="display:none;">
+          <button class="btn-auth-signin" id="btn-header-signin" title="Sign into SOC Terminal">
+            <i data-lucide="log-in" style="width:15px; height:15px;"></i>
+            <span>Sign In</span>
+          </button>
+          <button class="btn-auth-signup" id="btn-header-signup" title="Register New Forensic Analyst">
+            <i data-lucide="user-plus" style="width:15px; height:15px;"></i>
+            <span>Sign Up</span>
+          </button>
+        </div>
+
+        <!-- Logged-In Profile & Session Dropdown -->
+        <div class="auth-profile-wrapper" id="auth-profile-wrapper">
+          <div class="analyst-profile" id="analyst-profile-btn" role="button" tabindex="0" title="Click to view Analyst Profile & Session Options">
+            <div class="avatar-badge" id="user-avatar-badge">AZ</div>
+            <div class="analyst-info">
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                <span class="analyst-name" id="user-display-name">Agent Zero</span>
+                <span class="clearance-pill-tag" id="user-clearance-pill">SCI</span>
+              </div>
+              <span class="analyst-role" id="user-display-role">Lead Forensics Specialist</span>
+            </div>
+            <i data-lucide="chevron-down" class="profile-dropdown-arrow" style="width:14px; height:14px; color:var(--color-muted-gray);"></i>
+          </div>
+
+          <!-- Profile Dropdown Menu -->
+          <div class="profile-dropdown-menu" id="profile-dropdown-menu">
+            <div class="profile-dropdown-header">
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <div class="avatar-badge avatar-badge-lg" id="dropdown-avatar-badge">AZ</div>
+                <div>
+                  <div class="dropdown-user-name" id="dropdown-user-name">Agent Zero</div>
+                  <div class="dropdown-user-email" id="dropdown-user-email">agent.zero@soc.dcsi.internal</div>
+                </div>
+              </div>
+              <div class="dropdown-clearance-badge" id="dropdown-clearance-badge">
+                <i data-lucide="shield-alert" style="width:13px; height:13px; color:var(--color-cyber-teal);"></i>
+                <span id="dropdown-clearance-text">Level 4 - TOP SECRET / SCI</span>
+              </div>
+            </div>
+
+            <div class="dropdown-section-title">
+              <i data-lucide="users" style="width:12px; height:12px;"></i>
+              <span>SWITCH ACTIVE ANALYST</span>
+            </div>
+            <div class="dropdown-analyst-switch-list" id="dropdown-analyst-switch-list">
+              <!-- Dynamically populated analysts -->
+            </div>
+
+            <div class="profile-dropdown-actions">
+              <button class="dropdown-action-btn" id="btn-dropdown-new-analyst">
+                <i data-lucide="user-plus" style="width:14px; height:14px;"></i>
+                <span>Add / Register Analyst</span>
+              </button>
+              <button class="dropdown-action-btn btn-logout-action" id="btn-dropdown-logout">
+                <i data-lucide="log-out" style="width:14px; height:14px;"></i>
+                <span>Sign Out Terminal</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar & Multi-Agent Pipeline Status Bar -->
+  <nav class="app-navigation">
+    <div class="nav-inner">
+      <ul class="nav-tabs" role="tablist">
+        <li class="nav-tab-item">
+          <button class="nav-tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">
+            <i data-lucide="layout-dashboard" style="width:16px; height:16px;"></i>
+            <span>Dashboard</span>
+          </button>
+        </li>
+        <li class="nav-tab-item">
+          <button class="nav-tab-btn" data-tab="evidence" role="tab" aria-selected="false">
+            <i data-lucide="archive" style="width:16px; height:16px;"></i>
+            <span>Evidence Locker</span>
+            <span class="nav-tab-badge" id="badge-evidence-count">6</span>
+          </button>
+        </li>
+        <li class="nav-tab-item">
+          <button class="nav-tab-btn" data-tab="timeline" role="tab" aria-selected="false">
+            <i data-lucide="git-commit" style="width:16px; height:16px;"></i>
+            <span>Timeline</span>
+            <span class="nav-tab-badge" id="badge-timeline-count">8</span>
+          </button>
+        </li>
+        <li class="nav-tab-item">
+          <button class="nav-tab-btn" data-tab="anomalies" role="tab" aria-selected="false">
+            <i data-lucide="alert-triangle" style="width:16px; height:16px;"></i>
+            <span>Anomalies</span>
+            <span class="nav-tab-badge" id="badge-anomalies-count" style="background-color:var(--color-critical-red);">3</span>
+          </button>
+        </li>
+        <li class="nav-tab-item">
+          <button class="nav-tab-btn" data-tab="rootcause" role="tab" aria-selected="false">
+            <i data-lucide="target" style="width:16px; height:16px;"></i>
+            <span>Root Cause</span>
+          </button>
+        </li>
+        <li class="nav-tab-item">
+          <button class="nav-tab-btn" data-tab="reports" role="tab" aria-selected="false">
+            <i data-lucide="file-text" style="width:16px; height:16px;"></i>
+            <span>Reports</span>
+          </button>
+        </li>
+      </ul>
+
+      <!-- Multi-Agent Live Pipeline Visualizer -->
+      <div class="pipeline-stepper" id="pipeline-stepper" title="Multi-Agent Execution Pipeline">
+        <span class="stepper-label">Pipeline:</span>
+        <div class="agent-node complete" id="agent-step-0">
+          <span class="agent-indicator-dot"></span>
+          <span>Evidence</span>
+        </div>
+        <span class="agent-arrow">➔</span>
+        <div class="agent-node complete" id="agent-step-1">
+          <span class="agent-indicator-dot"></span>
+          <span>Timeline</span>
+        </div>
+        <span class="agent-arrow">➔</span>
+        <div class="agent-node complete" id="agent-step-2">
+          <span class="agent-indicator-dot"></span>
+          <span>Contradiction</span>
+        </div>
+        <span class="agent-arrow">➔</span>
+        <div class="agent-node complete" id="agent-step-3">
+          <span class="agent-indicator-dot"></span>
+          <span>Root-Cause</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main View Container -->
+  <main class="main-content">
+    
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section class="view-panel active" id="view-dashboard">
+      <!-- Active Case Banner -->
+      <div class="case-banner">
+        <div class="banner-left">
+          <div class="banner-meta">
+            <span class="banner-case-id" id="banner-case-id">DCSI-2026-8941</span>
+            <span style="color:var(--color-dim-gray);">•</span>
+            <span class="case-status-badge status-critical" id="banner-status-badge">CRITICAL INCIDENT</span>
+            <span style="color:var(--color-dim-gray);">•</span>
+            <span class="banner-threat" id="banner-threat-actor"><i data-lucide="shield-alert" style="width:13px; height:13px; display:inline; vertical-align:middle;"></i> UNC-3882 (Suspected External APT)</span>
+          </div>
+          <h1 class="banner-title" id="banner-title">Operation Phantom Beacon - Production Database Exfiltration</h1>
+          <p class="banner-summary" id="banner-summary">Suspicious lateral movement detected across internal VPC terminating in unauthorized database snapshot extraction and log tampering.</p>
+        </div>
+        <div class="banner-right">
+          <button class="btn-secondary" id="btn-dashboard-add-evidence">
+            <i data-lucide="upload-cloud" style="width:15px; height:15px;"></i>
+            <span>Upload Artifact</span>
+          </button>
+          <button class="btn-primary-action" id="btn-dashboard-export-report">
+            <i data-lucide="printer" style="width:15px; height:15px;"></i>
+            <span>Export Case</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Key Metrics Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card" id="card-metric-artifacts">
+          <div class="metric-header">
+            <span class="metric-label">Total Artifacts Ingested</span>
+            <i data-lucide="database" class="metric-icon" style="width:20px; height:20px;"></i>
+          </div>
+          <div class="metric-value-row">
+            <span class="metric-value" id="metric-total-artifacts">6</span>
+            <span class="mono-micro" style="color:var(--color-cyber-teal);">RAW FILES</span>
+          </div>
+          <div class="metric-sub" id="metric-artifacts-breakdown">Logs, screenshots, file diffs, & browser history</div>
+        </div>
+
+        <div class="metric-card success" id="card-metric-events">
+          <div class="metric-header">
+            <span class="metric-label">Reconstructed Events</span>
+            <i data-lucide="activity" class="metric-icon" style="width:20px; height:20px; color:var(--color-success-green);"></i>
+          </div>
+          <div class="metric-value-row">
+            <span class="metric-value" id="metric-reconstructed-events">8</span>
+            <span class="mono-micro" style="color:var(--color-success-green);">NORMALIZED</span>
+          </div>
+          <div class="metric-sub">Synthesized into UTC sequence</div>
+        </div>
+
+        <div class="metric-card critical" id="card-metric-anomalies">
+          <div class="metric-header">
+            <span class="metric-label">Detected Anomalies</span>
+            <i data-lucide="alert-octagon" class="metric-icon" style="width:20px; height:20px; color:var(--color-critical-red);"></i>
+          </div>
+          <div class="metric-value-row">
+            <span class="metric-value" id="metric-detected-anomalies" style="color:var(--color-critical-red);">3</span>
+            <span class="mono-micro" style="color:var(--color-critical-red);">FLAGGED</span>
+          </div>
+          <div class="metric-sub">Velocity violations & log gaps detected</div>
+        </div>
+
+        <div class="metric-card" id="card-metric-confidence">
+          <div class="metric-header">
+            <span class="metric-label">Confidence Score</span>
+            <i data-lucide="award" class="metric-icon" style="width:20px; height:20px; color:var(--color-cyber-teal);"></i>
+          </div>
+          <div class="metric-value-row">
+            <span class="metric-value" id="metric-confidence-score">94%</span>
+            <span class="mono-micro" style="color:var(--color-cyber-teal);">HIGH CERTAINTY</span>
+          </div>
+          <div class="metric-sub">Timeline completeness & causal proof</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Layout: Incident Timeline & Active Contradictions Feed -->
+      <div class="dashboard-layout">
+        <!-- Interactive Incident Timeline Visualizer -->
+        <div class="card-container">
+          <div class="card-header">
+            <div class="card-title">
+              <i data-lucide="git-pull-request" style="width:18px; height:18px; color:var(--color-cyber-teal);"></i>
+              <span>Interactive Incident Timeline Visualizer</span>
+            </div>
+            <!-- Source Filter Chips -->
+            <div class="timeline-filter-bar" id="dashboard-source-filters">
+              <button class="filter-chip active" data-source="ALL">All Sources</button>
+              <button class="filter-chip" data-source="Network">Network</button>
+              <button class="filter-chip" data-source="System Logs">System Logs</button>
+              <button class="filter-chip" data-source="File System">File System</button>
+              <button class="filter-chip" data-source="User Action">User Action</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="gantt-stream" id="dashboard-gantt-stream">
+              <!-- Dynamically populated timeline rows -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Contradiction Alert Card Feed -->
+        <div class="card-container">
+          <div class="card-header">
+            <div class="card-title">
+              <i data-lucide="shield-alert" style="width:18px; height:18px; color:var(--color-critical-red);"></i>
+              <span>Contradiction Alerts</span>
+            </div>
+            <span class="case-status-badge status-critical" id="dashboard-contradiction-badge">3 ACTIVE</span>
+          </div>
+          <div class="card-body">
+            <div class="contradiction-feed" id="dashboard-contradiction-feed">
+              <!-- Dynamically populated contradiction cards -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: EVIDENCE LOCKER ==================== -->
+    <section class="view-panel" id="view-evidence">
+      <div class="locker-header-actions">
+        <div>
+          <h2>Evidence Locker & Raw Artifact Browser</h2>
+          <p style="color:var(--color-muted-gray); font-size:0.84rem;">Ingest raw forensic artifacts (logs, screenshot OCR, email headers, crontabs, file diffs) and inspect parsed entities.</p>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <button class="btn-secondary" id="btn-parse-all-evidence">
+            <i data-lucide="cpu" style="width:15px; height:15px; color:var(--color-cyber-teal);"></i>
+            <span>Run Evidence Agent (OCR/Regex)</span>
+          </button>
+          <button class="btn-primary-action" id="btn-open-upload-modal">
+            <i data-lucide="plus" style="width:16px; height:16px;"></i>
+            <span>Upload New Evidence</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drag & Drop Upload Zone -->
+      <div class="evidence-dropzone" id="evidence-dropzone">
+        <input type="file" id="dropzone-file-input" style="display:none;" multiple accept=".log,.txt,.json,.csv,.png,.jpg,.jpeg,.eml,.diff,.patch">
+        <i data-lucide="cloud-upload" class="dropzone-icon" style="width:40px; height:40px;"></i>
+        <div class="dropzone-title">Drag & Drop Forensic Artifacts Here or Click to Browse</div>
+        <div class="dropzone-desc">Accepts Server Logs (.log, .txt), JSON dumps, CSV telemetry, Screenshot captures (.png, .jpg), and Patches (.diff)</div>
+      </div>
+
+      <!-- Evidence Filters & Artifact Grid -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
+        <div class="timeline-filter-bar" id="evidence-type-filters">
+          <button class="filter-chip active" data-type="ALL">All Artifacts (<span id="count-type-all">6</span>)</button>
+          <button class="filter-chip" data-type="log">Logs (<span id="count-type-log">3</span>)</button>
+          <button class="filter-chip" data-type="screenshot">Screenshots (<span id="count-type-screenshot">1</span>)</button>
+          <button class="filter-chip" data-type="file_diff">File Diffs (<span id="count-type-file_diff">1</span>)</button>
+          <button class="filter-chip" data-type="browser_history">Browser / Auth (<span id="count-type-browser">1</span>)</button>
+          <button class="filter-chip" data-type="email">Emails (<span id="count-type-email">0</span>)</button>
+        </div>
+        <div class="mono-micro" style="color:var(--color-dim-gray);">SHA-256 INTEGRITY VERIFIED</div>
+      </div>
+
+      <!-- Evidence Cards Grid -->
+      <div class="evidence-grid" id="evidence-cards-grid">
+        <!-- Dynamically rendered artifact cards -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TIMELINE ==================== -->
+    <section class="view-panel" id="view-timeline">
+      <div class="timeline-controls-bar">
+        <div>
+          <h2>Linear Forensic Incident Timeline</h2>
+          <p style="color:var(--color-muted-gray); font-size:0.84rem;">Chronologically harmonized multi-source sequence generated by Timeline Agent.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div class="timeline-filter-bar" id="timeline-severity-filters">
+            <button class="filter-chip active" data-status="ALL">All Severities</button>
+            <button class="filter-chip" data-status="failure">Critical / Failures</button>
+            <button class="filter-chip" data-status="warning">Warnings</button>
+            <button class="filter-chip" data-status="success">Verified Success</button>
+          </div>
+          <button class="btn-secondary" id="btn-add-manual-event">
+            <i data-lucide="plus-circle" style="width:15px; height:15px;"></i>
+            <span>Add Event</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="full-timeline-list" id="full-timeline-list">
+        <!-- Dynamically populated full timeline nodes -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ANOMALIES ==================== -->
+    <section class="view-panel" id="view-anomalies">
+      <div class="locker-header-actions">
+        <div>
+          <h2>Anomalies & Contradiction Records</h2>
+          <p style="color:var(--color-muted-gray); font-size:0.84rem;">Impossible user states, timestamp skews, out-of-band file modifications, and anti-forensics log tampering flagged by the Contradiction Agent.</p>
+        </div>
+        <button class="btn-primary-action" id="btn-run-anomaly-scan">
+          <i data-lucide="scan-search" style="width:16px; height:16px;"></i>
+          <span>Re-Scan Contradictions</span>
+        </button>
+      </div>
+
+      <div class="anomalies-container" id="anomalies-container">
+        <!-- Dynamically populated anomaly deep dive cards -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ROOT CAUSE ==================== -->
+    <section class="view-panel" id="view-rootcause">
+      <div class="locker-header-actions">
+        <div>
+          <h2>Root Cause Deduction & Causal Graph</h2>
+          <p style="color:var(--color-muted-gray); font-size:0.84rem;">Causal deduction synthesized by the Root-Cause Agent answering "What is the most likely chain of events?".</p>
+        </div>
+        <button class="btn-primary-action" id="btn-recompute-rootcause">
+          <i data-lucide="refresh-cw" style="width:15px; height:15px;"></i>
+          <span>Recompute Causal Chain</span>
+        </button>
+      </div>
+
+      <div class="root-cause-layout">
+        <!-- Left: Interactive Causal Graph -->
+        <div class="card-container causal-graph-card">
+          <div class="card-header">
+            <div class="card-title">
+              <i data-lucide="share-2" style="width:18px; height:18px; color:var(--color-cyber-teal);"></i>
+              <span>Directed Incident Causal Graph</span>
+            </div>
+            <div class="mono-micro" style="color:var(--color-cyber-teal);">INTERACTIVE TOPOLOGY</div>
+          </div>
+          <div class="card-body" style="padding:1rem;">
+            <div class="causal-graph-canvas-container" id="causal-graph-container">
+              <svg class="causal-svg-layer" id="causal-svg-layer">
+                <!-- Dynamically rendered SVG nodes & links -->
+              </svg>
+            </div>
+            <!-- Interactive Query Box -->
+            <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+              <input type="text" class="form-input" id="ask-agent-input" placeholder="Ask Root-Cause Agent: e.g. 'How did the attacker bypass sudo password?'">
+              <button class="btn-secondary" id="btn-ask-agent">
+                <i data-lucide="send" style="width:15px; height:15px; color:var(--color-cyber-teal);"></i>
+                <span>Query</span>
+              </button>
+            </div>
+            <div id="ask-agent-response-box" style="display:none; margin-top:0.75rem; background:rgba(15,23,42,0.8); border:1px solid var(--color-slate-border); border-radius:6px; padding:0.75rem; font-size:0.82rem;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Primary Trigger & Step-by-Step Chain of Events -->
+        <div>
+          <!-- Primary Trigger Callout -->
+          <div class="primary-trigger-highlight">
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+              <i data-lucide="flame" style="width:20px; height:20px; color:var(--color-critical-red);"></i>
+              <h3 style="color:var(--color-critical-red); font-weight:700;">Primary Breach Trigger (Patient Zero)</h3>
+            </div>
+            <p id="rc-primary-trigger-text" style="font-size:0.88rem; font-weight:600; color:var(--color-evidence-white); line-height:1.5;">
+              Exfiltration of deploy-admin SSH private key from unsecured CI/CD artifact runner cache.
+            </p>
+          </div>
+
+          <!-- Likely Chain of Events -->
+          <div class="card-container">
+            <div class="card-header">
+              <div class="card-title">
+                <i data-lucide="list-ordered" style="width:18px; height:18px; color:var(--color-cyber-teal);"></i>
+                <span>Likely Chain of Events</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chain-steps-list" id="rc-chain-steps-list">
+                <!-- Dynamically populated chain steps -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Mitigation Recommendations -->
+          <div class="mitigation-box">
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.6rem;">
+              <i data-lucide="shield-check" style="width:20px; height:20px; color:var(--color-success-green);"></i>
+              <h3 style="color:var(--color-success-green); font-weight:700;">Forensic Mitigation & Remediation Playbook</h3>
+            </div>
+            <div class="mitigation-text" id="rc-mitigation-text">
+              1. Immediately revoke and regenerate all deploy-admin SSH keys.
+              2. Isolate host srv-prod-db-cluster-04 from the VPC.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: REPORTS ==================== -->
+    <section class="view-panel" id="view-reports">
+      <div class="locker-header-actions" style="margin-bottom:1.5rem;">
+        <div>
+          <h2>Official Forensic Incident Report & Findings</h2>
+          <p style="color:var(--color-muted-gray); font-size:0.84rem;">Formal incident disclosure document adhering to Digital Crime Scene Investigator standards.</p>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <button class="btn-secondary" id="btn-export-json">
+            <i data-lucide="download" style="width:15px; height:15px;"></i>
+            <span>Download JSON</span>
+          </button>
+          <button class="btn-secondary" id="btn-copy-markdown">
+            <i data-lucide="copy" style="width:15px; height:15px;"></i>
+            <span>Copy Markdown</span>
+          </button>
+          <button class="btn-primary-action" id="btn-print-report">
+            <i data-lucide="printer" style="width:16px; height:16px;"></i>
+            <span>Print / PDF Export</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Incident Report Sheet -->
+      <div class="report-preview-sheet" id="printable-report-sheet">
+        <div class="report-header-band">
+          <div style="display:flex; align-items:center; gap:1.25rem;">
+            <svg class="report-emblem-print" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="22" cy="22" r="20" stroke="#0F172A" stroke-width="2.5"/>
+              <path d="M22 6V12M22 32V38M6 22H12M32 22H38" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="22" cy="22" r="11" stroke="#0EA5E9" stroke-width="2"/>
+              <circle cx="22" cy="22" r="4" fill="#EF4444"/>
+            </svg>
+            <div>
+              <h1 style="font-size:1.4rem; font-weight:800; color:#0F172A; margin:0;">Digital Crime Scene Investigator (DCSI)</h1>
+              <div style="font-size:0.75rem; font-weight:700; color:#0EA5E9; letter-spacing:0.05em; text-transform:uppercase;">OFFICIAL FORENSIC INCIDENT DISCLOSURE</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="mono" style="font-size:0.9rem; font-weight:800; color:#0F172A;" id="rep-case-id">DCSI-2026-8941</div>
+            <div class="mono" style="font-size:0.75rem; color:#64748B;" id="rep-date">2026-08-16 12:00 UTC</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; background:#F1F5F9; padding:1rem; border-radius:6px; margin-bottom:1.5rem;">
+          <div>
+            <div class="meta-field-label" style="color:#64748B;">Classification</div>
+            <div class="meta-field-val" style="color:#0F172A;" id="rep-classification">CRITICAL INCIDENT</div>
+          </div>
+          <div>
+            <div class="meta-field-label" style="color:#64748B;">Target System</div>
+            <div class="meta-field-val" style="color:#0F172A;" id="rep-target">srv-prod-db-cluster-04</div>
+          </div>
+          <div>
+            <div class="meta-field-label" style="color:#64748B;">Lead Investigator</div>
+            <div class="meta-field-val" style="color:#0F172A;" id="rep-lead">Agent Zero (Lead SOC Forensic Specialist)</div>
+          </div>
+        </div>
+
+        <div class="report-section-title">1. Executive Incident Summary</div>
+        <p style="font-size:0.9rem; line-height:1.6; color:#334155; margin-bottom:1.25rem;" id="rep-executive-summary">
+          Suspicious lateral movement detected across internal VPC terminating in unauthorized database snapshot extraction and log tampering.
+        </p>
+
+        <div class="report-section-title">2. Root Cause Deduction & Patient Zero Trigger</div>
+        <div style="background:#FEF2F2; border-left:4px solid #EF4444; padding:0.85rem 1rem; border-radius:4px; margin-bottom:1.25rem; font-size:0.88rem; color:#991B1B; font-weight:600;" id="rep-root-cause">
+          Exfiltration of deploy-admin SSH private key from unsecured CI/CD artifact runner cache.
+        </div>
+
+        <div class="report-section-title">3. Verified Timeline Chain of Custody</div>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Timestamp (UTC)</th>
+              <th>Actor</th>
+              <th>Action / Event</th>
+              <th>Target</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rep-timeline-table-body">
+            <!-- Dynamically populated report rows -->
+          </tbody>
+        </table>
+
+        <div class="report-section-title">4. Identified Contradictions & Anomalies</div>
+        <div id="rep-contradictions-list" style="margin-bottom:1.25rem;">
+          <!-- Dynamically populated contradiction points -->
+        </div>
+
+        <div class="report-section-title">5. Forensic Remediation & Mitigation Mandates</div>
+        <div style="background:#F0FDF4; border:1px solid #BBF7D0; padding:1rem; border-radius:6px; font-size:0.85rem; color:#166534; line-height:1.6; white-space:pre-line;" id="rep-mitigation">
+          1. Immediately revoke and regenerate all deploy-admin SSH keys and IAM access tokens.
+          2. Isolate host srv-prod-db-cluster-04 from the VPC.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Live Multi-Agent Execution Console -->
+  <div class="modal-backdrop" id="modal-agent-pipeline">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="cpu" style="width:20px; height:20px; color:var(--color-cyber-teal);"></i>
+          <span>Multi-Agent Forensic Investigation Pipeline</span>
+        </div>
+        <button class="modal-close-btn" id="modal-agent-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem; font-size:0.8rem;">
+            <span id="pipeline-modal-stage-title" style="font-weight:600; color:var(--color-cyber-teal);">Initializing Multi-Agent Engine...</span>
+            <span id="pipeline-modal-percent" class="mono" style="color:var(--color-muted-gray);">0%</span>
+          </div>
+          <div style="width:100%; height:6px; background:var(--color-slate-darker); border-radius:3px; overflow:hidden;">
+            <div id="pipeline-modal-progress-bar" style="width:0%; height:100%; background:var(--color-cyber-teal); transition:width 0.2s ease;"></div>
+          </div>
+        </div>
+
+        <!-- 4 Agents Status Checklist in Modal -->
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.5rem; margin-bottom:1rem;">
+          <div class="conflict-side-box" id="modal-agent-card-0" style="padding:0.6rem; text-align:center;">
+            <div class="mono-micro" style="color:var(--color-dim-gray);">AGENT 01</div>
+            <div style="font-weight:700; font-size:0.78rem;">Evidence Agent</div>
+            <div id="modal-agent-status-0" class="mono" style="font-size:0.7rem; color:var(--color-dim-gray); margin-top:2px;">WAITING</div>
+          </div>
+          <div class="conflict-side-box" id="modal-agent-card-1" style="padding:0.6rem; text-align:center;">
+            <div class="mono-micro" style="color:var(--color-dim-gray);">AGENT 02</div>
+            <div style="font-weight:700; font-size:0.78rem;">Timeline Agent</div>
+            <div id="modal-agent-status-1" class="mono" style="font-size:0.7rem; color:var(--color-dim-gray); margin-top:2px;">WAITING</div>
+          </div>
+          <div class="conflict-side-box" id="modal-agent-card-2" style="padding:0.6rem; text-align:center;">
+            <div class="mono-micro" style="color:var(--color-dim-gray);">AGENT 03</div>
+            <div style="font-weight:700; font-size:0.78rem;">Contradiction</div>
+            <div id="modal-agent-status-2" class="mono" style="font-size:0.7rem; color:var(--color-dim-gray); margin-top:2px;">WAITING</div>
+          </div>
+          <div class="conflict-side-box" id="modal-agent-card-3" style="padding:0.6rem; text-align:center;">
+            <div class="mono-micro" style="color:var(--color-dim-gray);">AGENT 04</div>
+            <div style="font-weight:700; font-size:0.78rem;">Root-Cause</div>
+            <div id="modal-agent-status-3" class="mono" style="font-size:0.7rem; color:var(--color-dim-gray); margin-top:2px;">WAITING</div>
+          </div>
+        </div>
+
+        <!-- Live Streaming Agent Log Console -->
+        <div class="agent-console-stream" id="agent-console-stream">
+          <!-- Live log lines -->
+        </div>
+
+        <div style="margin-top:1rem; display:flex; justify-content:flex-end; gap:0.75rem;">
+          <button class="btn-primary-action" id="btn-pipeline-modal-dismiss" style="display:none;">View Updated Case Findings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Upload Artifact Modal -->
+  <div class="modal-backdrop" id="modal-upload-evidence">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="file-plus" style="width:20px; height:20px; color:var(--color-cyber-teal);"></i>
+          <span>Ingest Forensic Evidence Artifact</span>
+        </div>
+        <button class="modal-close-btn" id="modal-upload-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-upload-evidence">
+          <div class="form-group">
+            <label class="form-label" for="input-art-type">Artifact Type</label>
+            <select class="form-select" id="input-art-type">
+              <option value="log">Server / System Log</option>
+              <option value="screenshot">Screenshot / Graphic OCR Capture</option>
+              <option value="email">Email Header & Body (.eml)</option>
+              <option value="file_diff">Configuration / File Diff Patch</option>
+              <option value="browser_history">Browser / IdP Audit Log</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-art-source">Evidence Source / File Name</label>
+            <input type="text" class="form-input" id="input-art-source" placeholder="e.g. /var/log/secure, NGINX access.log, AWS CloudTrail, Phish.eml" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-art-content">Raw Evidence Text Content / Log Payload</label>
+            <textarea class="form-textarea" id="input-art-content" placeholder="Paste unformatted logs, raw HTTP headers, terminal bash history, or OCR text..." required></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem;">
+            <button type="button" class="btn-secondary" id="btn-cancel-upload">Cancel</button>
+            <button type="submit" class="btn-primary-action">
+              <i data-lucide="check" style="width:16px; height:16px;"></i>
+              <span>Ingest & Parse with Evidence Agent</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Create New Case Modal -->
+  <div class="modal-backdrop" id="modal-create-case">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="folder-plus" style="width:20px; height:20px; color:var(--color-cyber-teal);"></i>
+          <span>Create New Incident Case</span>
+        </div>
+        <button class="modal-close-btn" id="modal-create-case-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-create-case">
+          <div class="form-group">
+            <label class="form-label" for="input-case-title">Incident Case Title</label>
+            <input type="text" class="form-input" id="input-case-title" placeholder="e.g. Operation Dark Web Exfil - Core API Breach" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-case-threat">Suspected Threat Actor / Attribution</label>
+            <input type="text" class="form-input" id="input-case-threat" placeholder="e.g. FIN-11, Insider Threat, Misconfiguration" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-case-target">Targeted Asset / Cloud Infrastructure</label>
+            <input type="text" class="form-input" id="input-case-target" placeholder="e.g. k8s-production-cluster-eu" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="input-case-summary">Preliminary Case Summary</label>
+            <textarea class="form-textarea" id="input-case-summary" placeholder="Initial incident context, alerts triggered, and scope..." required></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem;">
+            <button type="button" class="btn-secondary" id="btn-cancel-create-case">Cancel</button>
+            <button type="submit" class="btn-primary-action">
+              <i data-lucide="folder-check" style="width:16px; height:16px;"></i>
+              <span>Create Investigation Workspace</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Forensic Terminal Authentication & Registration Modal -->
+  <div class="modal-backdrop" id="modal-auth">
+    <div class="modal-window auth-modal-window">
+      <div class="modal-header auth-modal-header">
+        <div class="modal-title">
+          <svg class="brand-emblem-svg-sm" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:24px; height:24px;">
+            <circle cx="22" cy="22" r="20" stroke="#334155" stroke-width="2" stroke-dasharray="3 3"/>
+            <path d="M22 6V12M22 32V38M6 22H12M32 22H38" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="22" cy="22" r="11" stroke="#0EA5E9" stroke-width="2"/>
+            <circle cx="22" cy="22" r="4" fill="#EF4444"/>
+          </svg>
+          <span id="auth-modal-title-text">DCSI Terminal Authentication</span>
+        </div>
+        <button class="modal-close-btn" id="modal-auth-close-btn">&times;</button>
+      </div>
+
+      <!-- Auth Modal Tabs -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tab-btn-login" data-auth-tab="login">
+          <i data-lucide="log-in" style="width:16px; height:16px;"></i>
+          <span>SOC Analyst Sign In</span>
+        </button>
+        <button type="button" class="auth-tab-btn" id="tab-btn-register" data-auth-tab="register">
+          <i data-lucide="user-plus" style="width:16px; height:16px;"></i>
+          <span>Register Investigator</span>
+        </button>
+      </div>
+
+      <div class="modal-body auth-modal-body">
+        <!-- Sign In Form Panel -->
+        <div class="auth-panel active" id="auth-panel-login">
+          <!-- Quick 1-Click Demo Analyst Accounts -->
+          <div class="demo-analysts-box">
+            <div class="demo-analysts-title">
+              <i data-lucide="sparkles" style="width:13px; height:13px; color:var(--color-cyber-teal);"></i>
+              <span>QUICK 1-CLICK DEMO PROFILES</span>
+            </div>
+            <div class="demo-chips-grid">
+              <button type="button" class="demo-chip-btn" data-demo-user="agent.zero">
+                <span class="demo-chip-badge">AZ</span>
+                <div class="demo-chip-info">
+                  <span class="demo-chip-name">Agent Zero</span>
+                  <span class="demo-chip-role">Lead Forensics (SCI)</span>
+                </div>
+              </button>
+              <button type="button" class="demo-chip-btn" data-demo-user="sarah.connor">
+                <span class="demo-chip-badge" style="background:linear-gradient(135deg,#10B981,#059669);">SC</span>
+                <div class="demo-chip-info">
+                  <span class="demo-chip-name">Sarah Connor</span>
+                  <span class="demo-chip-role">Senior Analyst (Secret)</span>
+                </div>
+              </button>
+              <button type="button" class="demo-chip-btn" data-demo-user="alex.vance">
+                <span class="demo-chip-badge" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);">AV</span>
+                <div class="demo-chip-info">
+                  <span class="demo-chip-name">Alex Vance</span>
+                  <span class="demo-chip-role">Incident Resp. (Secret)</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-divider"><span>OR ENTER CREDENTIALS</span></div>
+
+          <form id="form-auth-login">
+            <div class="auth-alert-box alert-error" id="auth-login-error" style="display:none;"></div>
+            
+            <div class="form-group">
+              <label class="form-label" for="input-login-identity">Analyst Identifier / Corporate Email</label>
+              <div class="input-with-icon">
+                <i data-lucide="shield" class="input-field-icon"></i>
+                <input type="text" class="form-input" id="input-login-identity" placeholder="e.g. agent.zero or agent.zero@soc.dcsi.internal" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label class="form-label" for="input-login-password">Clearance Password</label>
+                <span class="mono" style="font-size:0.7rem; color:var(--color-cyber-teal);">Default: password123</span>
+              </div>
+              <div class="input-with-icon input-password-group">
+                <i data-lucide="key-round" class="input-field-icon"></i>
+                <input type="password" class="form-input" id="input-login-password" placeholder="Enter analyst password..." required>
+                <button type="button" class="btn-toggle-password" data-target="input-login-password" title="Toggle password visibility">
+                  <i data-lucide="eye" style="width:15px; height:15px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem; font-size:0.8rem;">
+              <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; color:var(--color-muted-gray);">
+                <input type="checkbox" id="check-remember-terminal" checked>
+                <span>Remember this SOC Terminal</span>
+              </label>
+              <span class="mono" style="font-size:0.75rem; color:var(--color-dim-gray);">TLS 1.3 Encrypted</span>
+            </div>
+
+            <div style="margin-top:1.25rem;">
+              <button type="submit" class="btn-primary-action" id="btn-submit-login" style="width:100%; justify-content:center; padding:0.7rem;">
+                <i data-lucide="shield-check" style="width:16px; height:16px;"></i>
+                <span>Verify Clearance & Authenticate</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Register Investigator Panel -->
+        <div class="auth-panel" id="auth-panel-register">
+          <form id="form-auth-register">
+            <div class="auth-alert-box alert-error" id="auth-register-error" style="display:none;"></div>
+            
+            <div class="form-row-2col">
+              <div class="form-group">
+                <label class="form-label" for="input-register-fullname">Investigator Full Name</label>
+                <div class="input-with-icon">
+                  <i data-lucide="user" class="input-field-icon"></i>
+                  <input type="text" class="form-input" id="input-register-fullname" placeholder="e.g. Dr. Evelyn Reed" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="input-register-username">Analyst Username</label>
+                <div class="input-with-icon">
+                  <i data-lucide="at-sign" class="input-field-icon"></i>
+                  <input type="text" class="form-input mono" id="input-register-username" placeholder="e.g. evelyn.reed" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-register-email">SOC Corporate Email</label>
+              <div class="input-with-icon">
+                <i data-lucide="mail" class="input-field-icon"></i>
+                <input type="email" class="form-input" id="input-register-email" placeholder="e.g. evelyn.reed@soc.dcsi.internal" required>
+              </div>
+            </div>
+
+            <div class="form-row-2col">
+              <div class="form-group">
+                <label class="form-label" for="input-register-role">SOC Operational Role</label>
+                <select class="form-select" id="input-register-role">
+                  <option value="Lead Forensics Specialist">Lead Forensics Specialist</option>
+                  <option value="Senior SOC Analyst">Senior SOC Analyst</option>
+                  <option value="Incident Responder">Incident Responder</option>
+                  <option value="Forensics Specialist">Forensics Specialist</option>
+                  <option value="Security Auditor">Security Auditor</option>
+                  <option value="Malware Analyst">Malware Analyst</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-register-clearance">Security Clearance Level</label>
+                <select class="form-select" id="input-register-clearance">
+                  <option value="Level 4 - TOP SECRET / SCI">Level 4 - TOP SECRET / SCI</option>
+                  <option value="Level 3 - SECRET" selected>Level 3 - SECRET</option>
+                  <option value="Level 2 - RESTRICTED">Level 2 - RESTRICTED</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-register-password">Create Clearance Password</label>
+              <div class="input-with-icon input-password-group">
+                <i data-lucide="lock" class="input-field-icon"></i>
+                <input type="password" class="form-input" id="input-register-password" placeholder="Minimum 6 characters..." required>
+                <button type="button" class="btn-toggle-password" data-target="input-register-password" title="Toggle password visibility">
+                  <i data-lucide="eye" style="width:15px; height:15px;"></i>
+                </button>
+              </div>
+              <!-- Password Strength Bar -->
+              <div class="password-strength-container">
+                <div class="strength-bar-track">
+                  <div class="strength-bar-fill" id="register-strength-bar"></div>
+                </div>
+                <div class="strength-label" id="register-strength-label">Password strength: Empty</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-register-confirm-password">Confirm Password</label>
+              <div class="input-with-icon input-password-group">
+                <i data-lucide="check-circle-2" class="input-field-icon"></i>
+                <input type="password" class="form-input" id="input-register-confirm-password" placeholder="Re-type password..." required>
+                <button type="button" class="btn-toggle-password" data-target="input-register-confirm-password" title="Toggle password visibility">
+                  <i data-lucide="eye" style="width:15px; height:15px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <div style="margin-top:1.25rem;">
+              <button type="submit" class="btn-primary-action" id="btn-submit-register" style="width:100%; justify-content:center; padding:0.7rem;">
+                <i data-lucide="user-check" style="width:16px; height:16px;"></i>
+                <span>Initialize Investigator Credentials</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/agents.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Initialize Lucide icons on load
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

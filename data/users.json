@@ -1,0 +1,41 @@
+[
+  {
+    "id": "USR-001",
+    "username": "agent.zero",
+    "email": "agent.zero@soc.dcsi.internal",
+    "fullName": "Agent Zero",
+    "role": "Lead Forensics Specialist",
+    "clearanceLevel": "Level 4 - TOP SECRET / SCI",
+    "badgeInitials": "AZ",
+    "hashedPassword": "7303e9112ae7c2111818dd15507ee63eeb0c9fa791c5324df74737233777d130ed6b9b3e944f3366ee69cbce4dbce290eb424ef98e560b37264a7541f53fc80d",
+    "salt": "salt_az_2026",
+    "createdAt": "2026-08-01T08:00:00Z",
+    "lastLogin": "2026-08-18T10:30:00Z"
+  },
+  {
+    "id": "USR-002",
+    "username": "sarah.connor",
+    "email": "sarah.connor@soc.dcsi.internal",
+    "fullName": "Sarah Connor",
+    "role": "Senior SOC Analyst",
+    "clearanceLevel": "Level 3 - SECRET",
+    "badgeInitials": "SC",
+    "hashedPassword": "4d1dbf436e4f3a7ea0eb27435f3dfd683dc1cb9a941f1737be704cb7b4b3b1cf2436f56191c49aa5231c51480f2d9359e924a66a6a4ae627b0ad28a6f3b06497",
+    "salt": "salt_sc_2026",
+    "createdAt": "2026-08-05T09:15:00Z",
+    "lastLogin": "2026-08-17T16:45:00Z"
+  },
+  {
+    "id": "USR-003",
+    "username": "alex.vance",
+    "email": "alex.vance@soc.dcsi.internal",
+    "fullName": "Alex Vance",
+    "role": "Incident Responder",
+    "clearanceLevel": "Level 3 - SECRET",
+    "badgeInitials": "AV",
+    "hashedPassword": "cb9bc3ba9f77f5a0438cfebdf596cbda527961b7fcf7950c05fe9b6574f8cf1032df5a3ff6ddfec9fca8cfd9e830e0cff0b34d7ee82c4f828a2a514d3a2283e7",
+    "salt": "salt_av_2026",
+    "createdAt": "2026-08-10T11:20:00Z",
+    "lastLogin": "2026-08-16T14:10:00Z"
+  }
+]
